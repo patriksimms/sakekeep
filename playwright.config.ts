@@ -73,6 +73,8 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   globalSetup: "./e2e/global-setup.ts",
+  // The demo and auth servers are two Vite dev processes for the same project, often next to a
+  // developer's own `bun run dev`. Vite refuses that by default, so both pass --bypass-lock.
   webServer: [
     {
       name: "clerk-fixture",
@@ -83,7 +85,7 @@ export default defineConfig({
     },
     {
       name: "demo",
-      command: `bunx vite dev --port ${port}`,
+      command: `bunx vite dev --port ${port} --bypass-lock`,
       env: {
         ...process.env,
         ...testTarget,
@@ -100,7 +102,7 @@ export default defineConfig({
     },
     {
       name: "auth",
-      command: `bunx vite dev --port ${authPort}`,
+      command: `bunx vite dev --port ${authPort} --bypass-lock`,
       env: {
         ...process.env,
         ...testTarget,
