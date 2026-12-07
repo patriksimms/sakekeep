@@ -1,10 +1,13 @@
-// @vitest-environment jsdom
-
 import { unzipSync } from "fflate"
+import { JSDOM } from "jsdom"
 import { describe, expect, it } from "vitest"
 
 import { completeForm, submissionFixture } from "#/test/fixtures.ts"
 import { responseWorkbook } from "./response-export.ts"
+
+// Runs in the Node environment like production: write-excel-file's zip step rejects bytes from
+// jsdom's Uint8Array realm, so only the XML parser is borrowed from jsdom.
+const { DOMParser } = new JSDOM().window
 
 async function readWorkbook(submissions = [submissionFixture("first", 1)]) {
   const files = unzipSync(
