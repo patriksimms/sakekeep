@@ -125,6 +125,6 @@
     ]
   },
   "patchedDependencies": {
-    "write-excel-file@4.1.8": "patches/write-excel-file@4.1.8.patch"
+    "write-excel-file@4.1.9": "patches/write-excel-file@4.1.9.patch"
   }
 }
