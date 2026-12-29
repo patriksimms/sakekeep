@@ -1,0 +1,57 @@
+diff --git a/commonjs/xlsx/files/sharedStrings.xml.js b/commonjs/xlsx/files/sharedStrings.xml.js
+index affb442b9d38b4452e06882e72e18be9a3888bcf..024c5394445e20367aa37a113e55d1d88b89b952 100644
+--- a/commonjs/xlsx/files/sharedStrings.xml.js
++++ b/commonjs/xlsx/files/sharedStrings.xml.js
+@@ -5,7 +5,6 @@ Object.defineProperty(exports, "__esModule", {
+ });
+ exports["default"] = generateSharedStringsXml;
+ var _sanitizeTextContent = _interopRequireDefault(require("../../xml/sanitizeTextContent.js"));
+-var _escapeXString = _interopRequireDefault(require("../../xml/escapeXString.js"));
+ function _interopRequireDefault(e) { return e && e.__esModule ? e : { "default": e }; }
+ function _createForOfIteratorHelperLoose(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (t) return (t = t.call(r)).next.bind(t); if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var o = 0; return function () { return o >= r.length ? { done: !0 } : { done: !1, value: r[o++] }; }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+ function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+@@ -14,10 +13,15 @@ function generateSharedStringsXml(sharedStrings) {
+   var xml = '<?xml version="1.0"?>';
+   xml += '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
+   for (var _iterator = _createForOfIteratorHelperLoose(sharedStrings), _step; !(_step = _iterator()).done;) {
+-    var string = _step.value;
++    // Escape literal OOXML sequences before encoding characters XML would lose.
++    var string = _step.value
++      .replace(/_(?=x[0-9a-fA-F]{4}_)/g, '_x005F_')
++      .replace(/[\0-\x08\x0B-\x1F\uFFFD-\uFFFF]/g, function (character) {
++        return '_x' + character.charCodeAt(0).toString(16).padStart(4, '0') + '_';
++      });
+     var attributes = string.trim().length === string.length ? '' : ' xml:space="preserve"';
+     xml += "<si><t".concat(attributes, ">");
+-    xml += (0, _sanitizeTextContent["default"])((0, _escapeXString["default"])(string));
++    xml += (0, _sanitizeTextContent["default"])(string);
+     xml += '</t></si>';
+   }
+   xml += '</sst>';
+diff --git a/modules/xlsx/files/sharedStrings.xml.js b/modules/xlsx/files/sharedStrings.xml.js
+index 70e229cc118fd04920cd56d2c2721750129659b5..fb6e6ddcf43c4cf3d7a025b5a10456a257931e96 100644
+--- a/modules/xlsx/files/sharedStrings.xml.js
++++ b/modules/xlsx/files/sharedStrings.xml.js
+@@ -2,15 +2,19 @@ function _createForOfIteratorHelperLoose(r, e) { var t = "undefined" != typeof S
+ function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+ import sanitizeTextContent from '../../xml/sanitizeTextContent.js';
+-import escapeXString from '../../xml/escapeXString.js';
+ export default function generateSharedStringsXml(sharedStrings) {
+   var xml = '<?xml version="1.0"?>';
+   xml += '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
+   for (var _iterator = _createForOfIteratorHelperLoose(sharedStrings), _step; !(_step = _iterator()).done;) {
+-    var string = _step.value;
++    // Escape literal OOXML sequences before encoding characters XML would lose.
++    var string = _step.value
++      .replace(/_(?=x[0-9a-fA-F]{4}_)/g, '_x005F_')
++      .replace(/[\0-\x08\x0B-\x1F\uFFFD-\uFFFF]/g, function (character) {
++        return '_x' + character.charCodeAt(0).toString(16).padStart(4, '0') + '_';
++      });
+     var attributes = string.trim().length === string.length ? '' : ' xml:space="preserve"';
+     xml += "<si><t".concat(attributes, ">");
+-    xml += sanitizeTextContent(escapeXString(string));
++    xml += sanitizeTextContent(string);
+     xml += '</t></si>';
+   }
+   xml += '</sst>';
